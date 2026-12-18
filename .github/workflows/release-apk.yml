@@ -58,6 +58,10 @@ jobs:
         if: github.event_name == 'workflow_dispatch' || steps.ver.outputs.exists == 'false'
         run: npm ci --legacy-peer-deps
 
+      - name: Generate Android native project
+        if: github.event_name == 'workflow_dispatch' || steps.ver.outputs.exists == 'false'
+        run: npx expo prebuild --platform android --non-interactive
+
       - name: Build Android Release APK
         if: github.event_name == 'workflow_dispatch' || steps.ver.outputs.exists == 'false'
         run: |
