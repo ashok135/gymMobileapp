@@ -35,7 +35,7 @@ function toInputText(val: number | undefined): string {
  * Native exercise logging card with Done/Skip toggles, Sets/Reps/KG inputs,
  * previous-session placeholders, daily rename, and form-demo modal trigger.
  */
-export function ExerciseCard({
+export const ExerciseCard = React.memo(function ExerciseCard({
   name,
   ek,
   sv,
@@ -230,7 +230,6 @@ export function ExerciseCard({
             placeholderTextColor={theme.text3}
             editable={!isSkipped}
             multiline={false}
-            numberOfLines={1}
             disableFullscreenUI
             returnKeyType="done"
             onSubmitEditing={handleApplyRename}
@@ -276,12 +275,9 @@ export function ExerciseCard({
             placeholder={prev.s ? String(prev.s) : '0'}
             placeholderTextColor={theme.text3}
             keyboardType="number-pad"
-            maxLength={3}
+            maxLength={4}
             multiline={false}
-            numberOfLines={1}
-            scrollEnabled={false}
             disableFullscreenUI
-            selectTextOnFocus
             editable={!isSkipped}
             style={[styles.numInput, { color: theme.text }]}
           />
@@ -308,12 +304,9 @@ export function ExerciseCard({
             placeholder={prev.r ? String(prev.r) : '0'}
             placeholderTextColor={theme.text3}
             keyboardType="number-pad"
-            maxLength={4}
+            maxLength={5}
             multiline={false}
-            numberOfLines={1}
-            scrollEnabled={false}
             disableFullscreenUI
-            selectTextOnFocus
             editable={!isSkipped}
             style={[styles.numInput, { color: theme.text }]}
           />
@@ -340,12 +333,9 @@ export function ExerciseCard({
             placeholder={prev.w ? String(prev.w) : '0'}
             placeholderTextColor={theme.text3}
             keyboardType="decimal-pad"
-            maxLength={6}
+            maxLength={7}
             multiline={false}
-            numberOfLines={1}
-            scrollEnabled={false}
             disableFullscreenUI
-            selectTextOnFocus
             editable={!isSkipped}
             style={[styles.numInput, { color: theme.text }]}
           />
@@ -365,7 +355,7 @@ export function ExerciseCard({
       </View>
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   card: {

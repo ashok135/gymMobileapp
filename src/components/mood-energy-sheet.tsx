@@ -78,6 +78,7 @@ export function SessionMetaCard({
   const notesRef = useRef<TextInputInstance | null>(null);
 
   const [expanded, setExpanded] = useState(false);
+  const [focusedField, setFocusedField] = useState<'bw' | 'start' | 'end' | 'notes' | null>(null);
   const [bwDraft, setBwDraft] = useState(() =>
     meta.bw !== undefined && meta.bw !== null ? String(meta.bw) : ''
   );
@@ -88,20 +89,28 @@ export function SessionMetaCard({
   const isSkipped = meta.status === 'Skipped';
 
   useEffect(() => {
-    setBwDraft(meta.bw !== undefined && meta.bw !== null ? String(meta.bw) : '');
-  }, [meta.bw]);
+    if (focusedField !== 'bw') {
+      setBwDraft(meta.bw !== undefined && meta.bw !== null ? String(meta.bw) : '');
+    }
+  }, [meta.bw, focusedField]);
 
   useEffect(() => {
-    setStartDraft(meta.start || '06:30');
-  }, [meta.start]);
+    if (focusedField !== 'start') {
+      setStartDraft(meta.start || '06:30');
+    }
+  }, [meta.start, focusedField]);
 
   useEffect(() => {
-    setEndDraft(meta.end || '');
-  }, [meta.end]);
+    if (focusedField !== 'end') {
+      setEndDraft(meta.end || '');
+    }
+  }, [meta.end, focusedField]);
 
   useEffect(() => {
-    setNotesDraft(meta.notes || '');
-  }, [meta.notes]);
+    if (focusedField !== 'notes') {
+      setNotesDraft(meta.notes || '');
+    }
+  }, [meta.notes, focusedField]);
 
   const moodStages: StageConfigItem[] =
     moodEnergyConfig?.mood?.length === 5
@@ -177,16 +186,17 @@ export function SessionMetaCard({
               setBwDraft(text);
               onUpdateMeta({ bw: text });
             }}
-            onFocus={() => registerFocusedInput(bwRef)}
+            onFocus={() => {
+              setFocusedField('bw');
+              registerFocusedInput(bwRef);
+            }}
+            onBlur={() => setFocusedField(null)}
             placeholder="0.0"
             placeholderTextColor={theme.text3}
             keyboardType="decimal-pad"
-            maxLength={6}
+            maxLength={7}
             multiline={false}
-            numberOfLines={1}
-            scrollEnabled={false}
             disableFullscreenUI
-            selectTextOnFocus
             editable={!isSkipped}
             style={[styles.metaInput, { color: theme.text }]}
           />
@@ -206,15 +216,16 @@ export function SessionMetaCard({
               setStartDraft(text);
               onUpdateMeta({ start: text });
             }}
-            onFocus={() => registerFocusedInput(startRef)}
+            onFocus={() => {
+              setFocusedField('start');
+              registerFocusedInput(startRef);
+            }}
+            onBlur={() => setFocusedField(null)}
             placeholder="06:30"
             placeholderTextColor={theme.text3}
             maxLength={5}
             multiline={false}
-            numberOfLines={1}
-            scrollEnabled={false}
             disableFullscreenUI
-            selectTextOnFocus
             editable={!isSkipped}
             style={[styles.metaInput, { color: theme.text }]}
           />
@@ -234,15 +245,16 @@ export function SessionMetaCard({
               setEndDraft(text);
               onUpdateMeta({ end: text });
             }}
-            onFocus={() => registerFocusedInput(endRef)}
+            onFocus={() => {
+              setFocusedField('end');
+              registerFocusedInput(endRef);
+            }}
+            onBlur={() => setFocusedField(null)}
             placeholder="--:--"
             placeholderTextColor={theme.text3}
             maxLength={5}
             multiline={false}
-            numberOfLines={1}
-            scrollEnabled={false}
             disableFullscreenUI
-            selectTextOnFocus
             editable={!isSkipped}
             style={[styles.metaInput, { color: theme.text }]}
           />
@@ -385,7 +397,11 @@ export function SessionMetaCard({
                 setNotesDraft(text);
                 onUpdateMeta({ notes: text });
               }}
-              onFocus={() => registerFocusedInput(notesRef)}
+              onFocus={() => {
+                setFocusedField('notes');
+                registerFocusedInput(notesRef);
+              }}
+              onBlur={() => setFocusedField(null)}
               placeholder="PR notes, pump, sleep quality..."
               placeholderTextColor={theme.text3}
               multiline

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Linking,
@@ -195,10 +195,14 @@ export default function TodayScreen() {
     }
   }, [syncStatus, theme]);
 
-  const handleOpenDemo = (exName: string) => {
+  const handleOpenDemo = useCallback((exName: string) => {
     setGifLoadFailed(false);
     setDemoExercise(exName);
-  };
+  }, []);
+
+  const handleRefresh = useCallback(() => {
+    void refreshFromCloud();
+  }, [refreshFromCloud]);
 
   const demoGifUrl = demoExercise ? getExerciseGif(demoExercise) : '';
   const sheetContentWidth = Math.max(240, windowWidth - 32);
@@ -213,7 +217,7 @@ export default function TodayScreen() {
       <KeyboardScrollView
         contentContainerStyle={styles.scrollContent}
         refreshing={refreshing}
-        onRefresh={() => void refreshFromCloud()}
+        onRefresh={handleRefresh}
         refreshTintColor={theme.accent}
         extraBottomPadding={spacing.xxxl + 16}
       >
@@ -479,7 +483,7 @@ export default function TodayScreen() {
                     theme={theme}
                     isSkipped={isSkipped}
                     showRenameBtn
-                    onChange={(k, f, v) => updateExercise(k, f, v)}
+                    onChange={updateExercise}
                     onRename={renameTodayExercise}
                     onOpenDemo={handleOpenDemo}
                   />
@@ -533,7 +537,7 @@ export default function TodayScreen() {
                         theme={theme}
                         isSkipped={isSkipped}
                         showRenameBtn={false}
-                        onChange={(k, f, v) => updateExercise(k, f, v)}
+                        onChange={updateExercise}
                         onRename={renameTodayExercise}
                         onOpenDemo={handleOpenDemo}
                       />
@@ -584,7 +588,7 @@ export default function TodayScreen() {
                     theme={theme}
                     isSkipped={isSkipped}
                     showRenameBtn
-                    onChange={(k, f, v) => updateExercise(k, f, v)}
+                    onChange={updateExercise}
                     onRename={renameTodayExercise}
                     onOpenDemo={handleOpenDemo}
                   />

@@ -72,6 +72,7 @@ export function KeyboardScrollView({
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<ScrollViewInstance | null>(null);
   const scrollYRef = useRef(0);
+  const onRefreshRef = useRef(onRefresh);
   const activeInputRef = useRef<React.RefObject<TextInputInstance | null> | null>(
     null
   );
@@ -79,6 +80,10 @@ export function KeyboardScrollView({
   const keyboardHeightRef = useRef<number>(0);
 
   const [keyboardHeight, setKeyboardHeight] = useState(0);
+
+  useEffect(() => {
+    onRefreshRef.current = onRefresh;
+  }, [onRefresh]);
 
   const ensureInputVisible = useCallback(
     (
@@ -93,19 +98,13 @@ export function KeyboardScrollView({
           if (!Number.isFinite(y) || !Number.isFinite(height) || height <= 0) {
             return;
           }
-          const safeBottom = kbTopY - 36;
-          const safeTop = insets.top + 64;
-
-          if (y + height > safeBottom) {
+          const safeBottom = kbTopY - 28;
+          // Only scroll down when the focused field is actually covered by the keyboard;
+          // never auto-scroll upward toward y=0 during layout/keyboard animations.
+          if (y + height > safeBottom && safeBottom > insets.top + 80) {
             const delta = y + height - safeBottom;
             scrollRef.current?.scrollTo({
               y: Math.max(0, scrollYRef.current + delta),
-              animated: true,
-            });
-          } else if (y < safeTop) {
-            const delta = safeTop - y;
-            scrollRef.current?.scrollTo({
-              y: Math.max(0, scrollYRef.current - delta),
               animated: true,
             });
           }
@@ -180,30 +179,48 @@ export function KeyboardScrollView({
     []
   );
 
-  // Keep RefreshControl stably mounted on Android; unmounting it on keyboardDidShow
-  // re-parents SwipeRefreshLayout and immediately blurs the focused TextInput.
-  const refreshControlProp: ScrollViewProps['refreshControl'] = onRefresh ? (
-    <RefreshControl
-      refreshing={refreshing}
-      onRefresh={onRefresh}
-      enabled={keyboardHeight === 0}
-      tintColor={refreshTintColor}
-      colors={refreshTintColor ? [refreshTintColor] : undefined}
-    />
-  ) : undefined;
+  const handleRefresh = useCallback(() => {
+    onRefreshRef.current?.();
+  }, []);
+
+  const hasRefresh = Boolean(onRefresh);
+
+  // Keep RefreshControl stably mounted & memoized on Android so typing keystrokes
+  // never re-create SwipeRefreshLayout props or trigger native scroll jumps.
+  const refreshControlProp: ScrollViewProps['refreshControl'] = useMemo(
+    () =>
+      hasRefresh ? (
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={handleRefresh}
+          enabled={keyboardHeight === 0}
+          tintColor={refreshTintColor}
+          colors={refreshTintColor ? [refreshTintColor] : undefined}
+        />
+      ) : undefined,
+    [hasRefresh, refreshing, handleRefresh, keyboardHeight, refreshTintColor]
+  );
+
+  // On Android with windowSoftInputMode="adjustResize", the window already resizes
+  // above the keyboard; adding full keyboardHeight padding on Android double-shifts scroll.
+  const bottomPad =
+    keyboardHeight > 0
+      ? Platform.OS === 'ios'
+        ? keyboardHeight + 64
+        : Math.max(extraBottomPadding, 48)
+      : extraBottomPadding;
+
+  const mergedContentStyle = useMemo(
+    () => [contentContainerStyle, { paddingBottom: bottomPad }],
+    [contentContainerStyle, bottomPad]
+  );
 
   return (
     <KeyboardScrollContext.Provider value={contextValue}>
       <ScrollView
         ref={scrollRef}
         style={style}
-        contentContainerStyle={[
-          contentContainerStyle,
-          {
-            paddingBottom:
-              keyboardHeight > 0 ? keyboardHeight + 64 : extraBottomPadding,
-          },
-        ]}
+        contentContainerStyle={mergedContentStyle}
         onScroll={handleScroll}
         scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled"
@@ -213,7 +230,6 @@ export function KeyboardScrollView({
         refreshControl={refreshControlProp}
       >
         {children}
-        {keyboardHeight > 0 ? <View style={{ height: 24 }} /> : null}
       </ScrollView>
     </KeyboardScrollContext.Provider>
   );
