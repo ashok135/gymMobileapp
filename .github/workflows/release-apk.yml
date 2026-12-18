@@ -56,7 +56,7 @@ jobs:
 
       - name: Install dependencies
         if: github.event_name == 'workflow_dispatch' || steps.ver.outputs.exists == 'false'
-        run: npm ci
+        run: npm ci --legacy-peer-deps
 
       - name: Build Android Release APK
         if: github.event_name == 'workflow_dispatch' || steps.ver.outputs.exists == 'false'
