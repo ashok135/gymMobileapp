@@ -1,23 +1,54 @@
 {
   "expo": {
-    "name": "GYM-Mobile",
-    "slug": "GYM-Mobile",
+    "name": "LifeTraker Gym",
+    "slug": "gym-mobile",
+    "scheme": "lifetraker",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#070708",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.lifetraker.gymmobile",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Used to detect when you arrive at your gym so we can remind you to log in.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Used in the background to notify you when you enter your gym location in the morning.",
+        "UIBackgroundModes": [
+          "location",
+          "fetch"
+        ]
+      }
     },
     "android": {
+      "package": "com.lifetraker.gymmobile",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0a0a0a",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "POST_NOTIFICATIONS",
+        "RECEIVE_BOOT_COMPLETED"
+      ],
       "predictiveBackGestureEnabled": false
     },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow LifeTraker Gym to detect when you arrive at your gym in the morning.",
+          "isAndroidBackgroundLocationEnabled": true
+        }
+      ],
+      "expo-notifications",
+      "expo-router",
+      "expo-image"
+    ],
     "web": {
       "favicon": "./assets/favicon.png"
     }

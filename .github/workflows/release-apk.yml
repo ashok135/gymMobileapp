@@ -1,0 +1,82 @@
+name: Build & Release Android APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Read app version
+        id: ver
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="v${VERSION}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          if git ls-remote --tags origin "refs/tags/${TAG}" | grep -q "${TAG}"; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Skip if version tag already released (on push)
+        if: github.event_name == 'push' && steps.ver.outputs.exists == 'true'
+        run: |
+          echo "Release ${{ steps.ver.outputs.tag }} already exists. Bump package.json/app.json version to publish a new update."
+
+      - name: Setup Node.js
+        if: github.event_name == 'workflow_dispatch' || steps.ver.outputs.exists == 'false'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Java 17
+        if: github.event_name == 'workflow_dispatch' || steps.ver.outputs.exists == 'false'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Android SDK
+        if: github.event_name == 'workflow_dispatch' || steps.ver.outputs.exists == 'false'
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        if: github.event_name == 'workflow_dispatch' || steps.ver.outputs.exists == 'false'
+        run: npm ci
+
+      - name: Build Android Release APK
+        if: github.event_name == 'workflow_dispatch' || steps.ver.outputs.exists == 'false'
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Rename APK asset
+        if: github.event_name == 'workflow_dispatch' || steps.ver.outputs.exists == 'false'
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk "LifeTraker-Gym-${{ steps.ver.outputs.tag }}.apk"
+
+      - name: Publish GitHub Release
+        if: github.event_name == 'workflow_dispatch' || steps.ver.outputs.exists == 'false'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: LifeTraker Gym ${{ steps.ver.outputs.tag }}
+          body: |
+            Automated Android release build for **${{ steps.ver.outputs.tag }}**.
+            Install the attached `.apk` to update your app.
+          files: LifeTraker-Gym-${{ steps.ver.outputs.tag }}.apk
+          generate_release_notes: true
