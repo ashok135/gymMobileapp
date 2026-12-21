@@ -1,8 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import { Linking } from 'react-native';
+import { isNewerVersion } from './releaseVersion';
 
-export const GITHUB_REPO = 'ashok135/gymMobileapp';
+export { isNewerVersion } from './releaseVersion';
+
+const customReleaseRepo = process.env.EXPO_PUBLIC_GITHUB_REPOSITORY?.trim();
+export const GITHUB_REPO = customReleaseRepo && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(customReleaseRepo)
+  ? customReleaseRepo
+  : 'ashok135/gymMobileapp';
 const LATEST_RELEASE_URL = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
 const DISMISSED_VERSION_KEY = 'lifetraker_dismissed_update_version';
 
@@ -33,22 +39,8 @@ export function getCurrentAppVersion(): string {
   return Constants.expoConfig?.version || '1.0.0';
 }
 
-function normalizeSemver(raw: string): [number, number, number] {
-  const cleaned = raw.trim().replace(/^v/i, '').split('-')[0];
-  const parts = cleaned.split('.').map((n) => parseInt(n, 10) || 0);
-  return [parts[0] || 0, parts[1] || 0, parts[2] || 0];
-}
-
-export function isNewerVersion(latest: string, current: string): boolean {
-  const [lMaj, lMin, lPat] = normalizeSemver(latest);
-  const [cMaj, cMin, cPat] = normalizeSemver(current);
-  if (lMaj !== cMaj) return lMaj > cMaj;
-  if (lMin !== cMin) return lMin > cMin;
-  return lPat > cPat;
-}
-
 /**
- * Queries GitHub Releases for `ashok135/gymMobileapp` and returns update metadata
+ * Queries GitHub Releases for the configured repository and returns update metadata
  * if a newer semver release (with an .apk asset or release page) is published.
  */
 export async function checkForAppUpdate(): Promise<AppUpdateInfo | null> {

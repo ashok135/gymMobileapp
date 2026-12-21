@@ -57,7 +57,7 @@ export default function ExternalAiGuideScreen() {
       `5. Nutrition logs live at food[YYYY-MM-DD] (items scored 0..3 of dietPlan[dow] protein).`,
       `6. Finance ledger lives at budget[YYYY-MM] (entries, extraIncome, debts, lends).`,
       `7. Study sessions live at study[YYYY-MM-DD].sessions ({ subjectId, hours, learned, time }).`,
-      `8. SAFETY: ALWAYS use PATCH with updateMask.fieldPaths (REST) or set(..., { merge: true }) (Admin SDK). Never overwrite the entire users/{uid} doc unmasked.`,
+      `8. SAFETY: An authenticated and authorized user session is required; a UID is not authorization. Never share refresh tokens, passwords, or service account credentials. Use scoped PATCH updates; never overwrite the entire users/{uid} doc.`,
     ].join('\n');
   }, [uid]);
 
@@ -101,7 +101,7 @@ export default function ExternalAiGuideScreen() {
             Document: users/{uid}
           </Text>
           <Text style={[styles.subText, { color: theme.text2 }]}>
-            Long-press to copy your UID or share the ready-to-use AI System Prompt + schema below directly to your external AI assistant. Full technical guide saved in repo as AI_DATABASE_GUIDE.md.
+            Long-press to copy your UID or share the ready-to-use AI System Prompt + schema below directly to your external AI assistant. Share only with a trusted assistant. Never include passwords, refresh tokens, or service account keys. See AI_DATABASE_GUIDE.md in the repository.
           </Text>
 
           <Pressable

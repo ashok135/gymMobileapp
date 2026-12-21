@@ -14,8 +14,20 @@ import {
   toFirestoreValue,
 } from './firestore-mapper';
 
-export const FIREBASE_PROJECT_ID = 'gymplaner-e45e0';
-export const FIREBASE_WEB_API_KEY = 'AIzaSyDJ281EeeBaZ6JW8vdzyb0bKOPNclHdAZg';
+const defaultFirebaseProjectId = 'gymplaner-e45e0';
+const defaultFirebaseWebApiKey = 'AIzaSyDJ281EeeBaZ6JW8vdzyb0bKOPNclHdAZg';
+
+// Expo CLI inlines statically named EXPO_PUBLIC variables into the client bundle.
+const customProjectId = process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID?.trim();
+const customWebApiKey = process.env.EXPO_PUBLIC_FIREBASE_WEB_API_KEY?.trim();
+
+if (Boolean(customProjectId) !== Boolean(customWebApiKey)) {
+  throw new Error('Set both EXPO_PUBLIC_FIREBASE_PROJECT_ID and EXPO_PUBLIC_FIREBASE_WEB_API_KEY.');
+}
+
+// Preserve existing release behavior when neither override is configured.
+export const FIREBASE_PROJECT_ID = customProjectId || defaultFirebaseProjectId;
+export const FIREBASE_WEB_API_KEY = customWebApiKey || defaultFirebaseWebApiKey;
 
 export interface DayMeta {
   status?: 'Completed' | 'Partial' | 'Skipped' | string;
