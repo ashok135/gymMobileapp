@@ -20,7 +20,7 @@ export interface GymSettings {
 }
 
 export const DEFAULT_SETTINGS: GymSettings = {
-  websiteUrl: 'https://gym-planer.vercel.app',
+  websiteUrl: process.env.EXPO_PUBLIC_WORKSPACE_URL?.trim() || 'https://gym-planer.vercel.app',
   latitude: null,
   longitude: null,
   radiusMeters: 10,
